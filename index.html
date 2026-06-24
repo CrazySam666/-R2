@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no"><title>音频工具箱</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0F0F23;--surface:#1A1A3E;--purple:#6C63FF;--green:#00C896;--txt:#fff;--dim:#8888AA}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+.page{display:none}.page.act{display:block}
+.c{max-width:480px;margin:0 auto;padding:32px 20px 40px}
+.tb{display:flex;align-items:center;padding:12px 0;gap:12px}.tb .bk{font-size:22px;cursor:pointer;color:var(--txt);background:none;border:none;padding:4px 8px}.tb h1{font-size:18px;font-weight:700}
+.hint{display:flex;align-items:center;justify-content:center;padding:10px 16px;margin-bottom:6px;background:rgba(108,99,255,0.08);border-radius:8px;border:1px solid rgba(108,99,255,0.12);cursor:pointer}.hint span{font-size:12px;color:#9999CC}.hint .ar{font-size:14px;color:var(--purple);margin-left:4px}
+.hd{text-align:center;margin-bottom:36px}.hd .lg{font-size:48px;display:block;margin-bottom:8px}.hd h1{font-size:30px;font-weight:800}.hd .cr{font-size:11px;color:#CCC;margin-top:4px;display:block}
+.card{background:linear-gradient(135deg,#1A1A3E,#16213E);border-radius:14px;padding:20px;margin-bottom:14px;display:flex;align-items:center;border:1px solid rgba(108,99,255,0.08);cursor:pointer}.card:active{background:linear-gradient(135deg,#222250,#1A2A50);border-color:rgba(108,99,255,0.25)}
+.ci{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:26px}
+.cif{flex:1;margin-left:16px}.cif .nm{font-size:16px;font-weight:700}.cif .dc{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.4}.card .arw{font-size:22px;color:var(--purple);margin-left:8px;opacity:0.6}
+.b1{width:100%;height:44px;background:var(--purple);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}.b1:disabled{opacity:0.5;cursor:default}.b2{background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer;padding:8px 0;width:100%}
+.sb{width:100%;height:44px;background:var(--purple);border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin:16px 0}
+.ua{width:100%;min-height:120px;background:var(--surface);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:24px;text-align:center}
+.ua .ic{font-size:32px;margin-bottom:8px}.ua label{font-size:13px;color:var(--dim);cursor:pointer}
+.fi{background:var(--surface);border-radius:14px;padding:20px}.fi .fn{font-size:16px;font-weight:700}.fi .fd{font-size:13px;color:var(--dim);margin-top:4px}
+.kr{margin-top:12px;padding:12px;background:rgba(0,200,150,0.1);border-radius:8px;font-size:14px;color:var(--green)}.kr .lb{color:var(--dim);font-size:12px}
+.sg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.se{padding:8px 14px;border-radius:8px;border:none;background:var(--surface);color:var(--dim);font-size:13px;cursor:pointer}.se.act{background:rgba(108,99,255,0.2);color:var(--purple)}
+.prog{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:100}
+.pbx{background:var(--surface);border-radius:14px;padding:24px;width:300px;text-align:center}
+.pbar{width:100%;height:6px;background:rgba(108,99,255,0.2);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.pfl{height:100%;background:var(--purple);border-radius:3px;transition:width .3s}
+.pt{font-size:13px;color:var(--dim)}
+.rb{margin-top:12px;padding:16px;background:rgba(0,200,150,0.1);border-radius:10px;text-align:center}.rb .ri{font-size:28px}.rb .rt{color:var(--green);font-size:14px;margin-top:4px}
+.tst{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--surface);color:var(--txt);padding:10px 20px;border-radius:8px;font-size:13px;z-index:200;opacity:0;transition:opacity .3s}
+.tst.sh{opacity:1}
+</style></head>
+<body>
+<div class="c" id="app">
+<div class="page act" id="ph">
+  <div class="hint" onclick="ts('点击右上角「…」添加到我的小程序')"><span>喜欢音频工具箱，就添加到我的小程序</span><span class="ar">↗</span></div>
+  <div class="hd"><span class="lg">🎵</span><h1>音频工具箱</h1><span class="cr">小程序由赫兹岛音乐工作室免费提供</span></div>
+  <div class="card" onclick="nv('pa')"><div class="ci" style="background:rgba(108,99,255,0.12)">🎤</div><div class="cif"><div class="nm">伴奏生成</div><div class="dc">上传人声音频，AI 分离伴奏轨道，一键生成纯伴奏</div></div><span class="arw">›</span></div>
+  <div class="card" onclick="nv('pp')"><div class="ci" style="background:rgba(0,200,150,0.12)">🎹</div><div class="cif"><div class="nm">升降调·变速</div><div class="dc">自动检测调式，自定义半音升降、调式转换、变速处理</div></div><span class="arw">›</span></div>
+  <div class="card" onclick="nv('pv')"><div class="ci" style="background:rgba(255,165,0,0.12)">🎬</div><div class="cif"><div class="nm">视频音频提取</div><div class="dc">上传本地短视频，剥离画面单独导出纯音频文件</div></div><span class="arw">›</span></div>
+  <button class="sb" onclick="share()"><span>↗</span>分享给朋友</button>
+</div>
+<div class="page" id="pa"><div class="tb"><button class="bk" onclick="nv('ph')">←</button><h1>伴奏生成</h1></div><div id="ac"></div></div>
+<div class="page" id="pp"><div class="tb"><button class="bk" onclick="nv('ph')">←</button><h1>升降调·变速</h1></div><div id="pc"></div></div>
+<div class="page" id="pv"><div class="tb"><button class="bk" onclick="nv('ph')">←</button><h1>视频音频提取</h1></div><div id="vc"></div></div>
+</div>
+<div class="tst" id="ts"></div>
+
+<script>
+// ===== UI =====
+function nv(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('act'));const e=document.getElementById(p);if(e)e.classList.add('act');if(p!='ph')initPage(p)}
+function ts(m,d){const t=document.getElementById('ts');t.textContent=m;t.classList.add('sh');setTimeout(()=>t.classList.remove('sh'),d||2500)}
+function share(){if(navigator.share)navigator.share({title:'音频工具箱',text:'伴奏生成·升降调·视频提音频',url:location.href});else ts('请点击浏览器菜单分享')}
+
+// ===== WAV ENCODER (sequential byte-level, verified) =====
+function makeWav(chs,sr){
+  const nc=chs.length,ns=chs[0].length,ds=ns*nc*2,d=new Uint8Array(44+ds);let p=0;
+  const w4=v=>{d[p++]=v&0xFF;d[p++]=(v>>8)&0xFF;d[p++]=(v>>16)&0xFF;d[p++]=(v>>24)&0xFF};
+  const w2=v=>{d[p++]=v&0xFF;d[p++]=(v>>8)&0xFF};
+  d[p++]=0x52;d[p++]=0x49;d[p++]=0x46;d[p++]=0x46; // RIFF
+  w4(36+ds);
+  d[p++]=0x57;d[p++]=0x41;d[p++]=0x56;d[p++]=0x45; // WAVE
+  d[p++]=0x66;d[p++]=0x6D;d[p++]=0x74;d[p++]=0x20; // fmt 
+  w4(16);w2(1);w2(nc);w4(sr);w4(sr*nc*2);w2(nc*2);w2(16);
+  d[p++]=0x64;d[p++]=0x61;d[p++]=0x74;d[p++]=0x61; // data
+  w4(ds);
+  for(let i=0;i<ns;i++)for(let c=0;c<nc;c++){
+    let v=chs[c][i];if(!isFinite(v))v=0;
+    v=Math.round(v*32767);if(v<-32768)v=-32768;if(v>32767)v=32767;w2(v);
+  }
+  return new Blob([d],{type:'audio/wav'});
+}
+
+function dl(blob,name){
+  if(!blob||blob.size===0){ts('错误: 文件为空');return}
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=name;a.style.display='none';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+
+// ===== CUSTOM WAV DECODER (no AudioContext needed! Works on file://) =====
+function parseWav(buf){
+  const v=new DataView(buf);
+  const readStr=(off,len)=>String.fromCharCode(...new Uint8Array(buf,off,len));
+  if(readStr(0,4)!='RIFF'||readStr(8,4)!='WAVE')throw new Error('不是有效的WAV文件');
+  if(readStr(12,4)!='fmt ')throw new Error('找不到fmt块');
+  const fmtLen=v.getUint32(16,true);const fmt=v.getUint16(20,true);
+  if(fmt!==1)throw new Error('仅支持PCM格式(格式码:'+fmt+')');
+  const ch=v.getUint16(22,true),sr=v.getUint32(24,true),bps=v.getUint16(34,true);
+  if(bps!==16)throw new Error('仅支持16位深度');
+  // 查找data块
+  let off=36+fmtLen,samples=null;
+  while(off+8<=buf.byteLength){
+    const sz=v.getUint32(off+4,true);
+    if(readStr(off,4)=='data'){samples=new DataView(buf,off+8,sz);off+=8+sz;break}
+    off+=8+sz;
+  }
+  if(!samples)throw new Error('找不到音频数据块');
+  const n=Math.floor(samples.byteLength/(ch*2));
+  const data=[];
+  for(let c=0;c<ch;c++)data.push(new Float64Array(n));
+  for(let i=0;i<n;i++)for(let c=0;c<ch;c++){
+    data[c][i]=samples.getInt16((i*ch+c)*2,true)/32768;
+  }
+  return{data,sr,ch};
+}
+
+// ===== LOAD AUDIO (try AudioContext first, fallback to custom WAV parser) =====
+async function loadAudio(file){
+  const buf=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsArrayBuffer(file)});
+  // Try AudioContext (http/https)
+  try{
+    const ac=new(window.AudioContext||window.webkitAudioContext)();
+    const ab=await ac.decodeAudioData(buf.slice(0));
+    const nch=ab.numberOfChannels,sr=ab.sampleRate;
+    const data=[];for(let c=0;c<nch;c++){const s=ab.getChannelData(c);const d=new Float64Array(s.length);for(let i=0;i<s.length;i++)d[i]=s[i];data.push(d)}
+    ac.close();return{data,sr,ch:nch,audioBuffer:ab};
+  }catch(e){/* AudioContext不可用 */}
+  // Fallback: custom WAV parser (works on file://)
+  return{...parseWav(buf),audioBuffer:null};
+}
+
+// ===== TEST WAV (no AudioContext needed) =====
+function testWav(){
+  ts('生成测试WAV...');
+  const sr=44100,n=sr;const ch=[new Float64Array(n)];
+  for(let i=0;i<n;i++)ch[0][i]=Math.sin(2*Math.PI*440*i/sr);
+  const blob=makeWav(ch,sr);
+  if(blob&&blob.size>0){dl(blob,'test_440Hz.wav');ts(`已下载(${(blob.size/1024).toFixed(0)}KB)`)}
+  else ts('生成失败');
+}
+
+// ===== FFT =====
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;while(j&b){j^=b;b>>=1}j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+for(let len=2;len<=n;len<<=1){const ang=2*Math.PI/len;for(let i=0;i<n;i+=len)for(let j=0;j<len/2;j++){const w=ang*j;const wr=Math.cos(w),wi=Math.sin(w);const tr=wr*re[i+j+len/2]-wi*im[i+j+len/2],ti=wr*im[i+j+len/2]+wi*re[i+j+len/2];re[i+j+len/2]=re[i+j]-tr;im[i+j+len/2]=im[i+j]-ti;re[i+j]+=tr;im[i+j]+=ti}}}
+function ifft(re,im){fft(re,im);const n=re.length;for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
+
+// ===== PHASE VOCODER =====
+function pv(samples,rate){
+  const N=2048,H=512,nH=Math.round(H/rate);const w=new Float64Array(N);
+  for(let i=0;i<N;i++)w[i]=0.5*(1-Math.cos(2*Math.PI*i/(N-1)));
+  const outSize=Math.round(samples.length/rate);const out=new Float64Array(outSize);
+  const ph=new Float64Array(N);const ap=new Float64Array(N/2+1);let ri=0,wi=0;
+  while(ri+N<=samples.length&&wi+N<=outSize){
+    const re=new Float64Array(N),im=new Float64Array(N);
+    for(let i=0;i<N;i++)re[i]=samples[ri+i]*w[i];fft(re,im);
+    for(let k=0;k<=N/2;k++){const mag=Math.hypot(re[k],im[k]);const phk=Math.atan2(im[k],re[k]);const dp=phk-ph[k];ph[k]=phk;let fr=dp-2*Math.PI*k*H/N;if(fr>Math.PI)fr-=2*Math.PI;if(fr<-Math.PI)fr+=2*Math.PI;ap[k]+=2*Math.PI*k*nH/N+fr/rate;if(mag>0&&isFinite(mag)){re[k]=mag*Math.cos(ap[k]);im[k]=mag*Math.sin(ap[k])}else{re[k]=0;im[k]=0}}
+    for(let k=N/2+1;k<N;k++){re[k]=re[N-k];im[k]=-im[N-k]}ifft(re,im);
+    for(let i=0;i<N;i++){const pp=wi+i;if(pp<outSize)out[pp]+=re[i]*w[i]}ri+=H;wi+=nH;
+  }
+  const gain=H/N*2;for(let i=0;i<outSize;i++)out[i]*=gain;return out;
+}
+
+// ===== PROCESSING =====
+async function procAcc(file,cb){cb('加载...',0.1);const p=await loadAudio(file);if(p.ch<2){cb('单声道复制原文件',1);return makeWav(p.data,p.sr)}cb('分离中...',0.3);const n=p.data[0].length,side=new Float64Array(n);for(let i=0;i<n;i++)side[i]=(p.data[0][i]-p.data[1][i])*0.7;cb('生成...',0.8);return makeWav([side,side],p.sr)}
+async function procPitch(file,sem,cb){
+  cb('加载...',0.1);const p=await loadAudio(file);const rate=Math.pow(2,sem/12);
+  // 方法1: 使用浏览器原生引擎(高品质) - 需要AudioContext
+  if(p.audioBuffer){
+    try{
+      cb('变调中(浏览器原生引擎)...',0.4);
+      const len=p.audioBuffer.length;
+      const off=new OfflineAudioContext(p.audioBuffer.numberOfChannels,len,p.audioBuffer.sampleRate);
+      const src=off.createBufferSource();src.buffer=p.audioBuffer;src.detune.value=sem*100;
+      src.connect(off.destination);src.start();
+      const ab=await off.startRendering();
+      const chs=[];for(let c=0;c<ab.numberOfChannels;c++){const s=ab.getChannelData(c);const d=new Float64Array(s.length);for(let i=0;i<s.length;i++)d[i]=s[i];chs.push(d)}
+      cb('生成文件...',0.9);return makeWav(chs,ab.sampleRate);
+    }catch(e){/* 回退到相位声码器 */}
+  }
+  // 方法2: 相位声码器(离线模式)
+  const chs=[];for(let c=0;c<p.ch;c++){cb(`处理(${c+1}/${p.ch})...`,0.2+0.6*c/p.ch);chs.push(pv(p.data[c],rate))}return makeWav(chs,p.sr)
+}
+async function detectKey(file,cb){cb('加载...',0.1);const p=await loadAudio(file);const mono=p.data[0];const N=4096,H=2048;const chroma=new Float64Array(12);const win=new Float64Array(N);for(let i=0;i<N;i++)win[i]=0.5*(1-Math.cos(2*Math.PI*i/(N-1)));cb('分析...',0.3);let idx=0;while(idx+N<=mono.length){const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++)re[i]=mono[idx+i]*win[i];fft(re,im);for(let b=0;b<N/2;b++){const f=b*p.sr/N;if(f>=65&&f<=2093){const mn=12*Math.LOG2E*Math.log(f/440)+69,ni=((Math.round(mn)%12)+12)%12;chroma[ni]+=Math.hypot(re[b],im[b])}}idx+=H}
+const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];let bi=0,bv=0;for(let i=0;i<12;i++){if(chroma[i]>bv){bv=chroma[i];bi=i}}const total=chroma.reduce((a,b)=>a+b,0)||1;let ma=0,mi=0;const mp=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];const mip=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];for(let i=0;i<12;i++){ma+=chroma[i]*chroma[i]/total*mp[i];mi+=chroma[i]*chroma[i]/total*mip[i]}return{key:names[bi],mode:ma>mi?'大调':'小调'}}
+async function procVideo(file,cb){cb('提取中...',0.3);const p=await loadAudio(file);return makeWav(p.data,p.sr)}
+
+// ===== PAGES =====
+const S={acc:{f:null},pitch:{f:null,kr:null,sem:0},video:{f:null}}
+function initPage(p){if(p=='pa')rAcc();else if(p=='pp')rPitch();else if(p=='pv')rVideo()}
+function rAcc(){const el=document.getElementById('ac');if(!S.acc.f){el.innerHTML=`<div class="ua" onclick="document.getElementById('ai').click()"><div class="ic">📁</div><label>点击选择音频文件(WAV)</label></div><input type="file" id="ai" accept=".wav,audio/*" style="display:none" onchange="onAP(this)"><br><button class="b1" disabled>开始处理</button>`}else{el.innerHTML=`<div class="fi"><div class="fn">${S.acc.f.name}</div><div class="fd">${(S.acc.f.size/1024).toFixed(1)}KB</div><br><button class="b1" onclick="onAG()">开始分离</button><button class="b2" onclick="S.acc.f=null;rAcc()">重新选择</button></div>`}}
+function onAP(i){if(i.files?.[0]){S.acc.f=i.files[0];rAcc()}}
+async function onAG(){if(!S.acc.f)return;showP();try{const w=await procAcc(S.acc.f,(t,p)=>up(t,p));dl(w,'伴奏_'+S.acc.f.name.replace(/\.[^.]+$/,'.wav'));hideP();document.getElementById('ac').innerHTML+='<div class="rb"><div class="ri">✅</div><div class="rt">完成，已下载</div></div>'}catch(e){hideP();ts('失败: '+e.message)}}
+function rPitch(){const el=document.getElementById('pc');if(!S.pitch.f){el.innerHTML=`<div class="ua" onclick="document.getElementById('pi').click()"><div class="ic">📁</div><label>点击选择音频文件(WAV)</label></div><input type="file" id="pi" accept=".wav,audio/*" style="display:none" onchange="onPP(this)">`}else{let h=`<div class="fi"><div class="fn">${S.pitch.f.name}</div><div class="fd">${(S.pitch.f.size/1024).toFixed(1)}KB</div>`;if(!S.pitch.kr)h+=`<br><button class="b1" onclick="onPD()">检测调性</button>`;else h+=`<div class="kr"><span class="lb">检测结果：</span>${S.pitch.kr.key}${S.pitch.kr.mode}</div>`;h+=`<br><div style="color:var(--txt);font-size:14px;font-weight:600">升降半音</div><div class="sg">${[-12,-7,-5,-2,0,2,5,7,12].map(n=>`<button class="se ${S.pitch.sem===n?'act':''}" onclick="S.pitch.sem=${n};rPitch()">${n>0?'+':''}${n}</button>`).join('')}</div><button class="b1" onclick="onPG()">开始处理</button><button class="b2" onclick="S.pitch={f:null,kr:null,sem:0};rPitch()">重新选择</button></div>`;el.innerHTML=h}}
+function onPP(i){if(i.files?.[0]){S.pitch={f:i.files[0],kr:null,sem:0};rPitch()}}
+async function onPD(){if(!S.pitch.f)return;showP();try{S.pitch.kr=await detectKey(S.pitch.f,(t,p)=>up(t,p));hideP();rPitch()}catch(e){hideP();ts('检测失败: '+e.message)}}
+async function onPG(){if(!S.pitch.f)return;showP();try{const w=await procPitch(S.pitch.f,S.pitch.sem,(t,p)=>up(t,p));dl(w,'升降'+(S.pitch.sem>0?'+':'')+S.pitch.sem+'_'+S.pitch.f.name.replace(/\.[^.]+$/,'.wav'));hideP();document.getElementById('pc').innerHTML+='<div class="rb"><div class="ri">✅</div><div class="rt">完成，已下载</div></div>'}catch(e){hideP();ts('失败: '+e.message)}}
+function rVideo(){const el=document.getElementById('vc');if(!S.video.f){el.innerHTML=`<div class="ua" onclick="document.getElementById('vi').click()"><div class="ic">🎬</div><label>点击选择视频或音频文件</label></div><input type="file" id="vi" accept="video/*,audio/*" style="display:none" onchange="onVP(this)">`}else{el.innerHTML=`<div class="fi"><div class="fn">${S.video.f.name}</div><div class="fd">${(S.video.f.size/1024/1024).toFixed(1)}MB</div><br><button class="b1" onclick="onVG()">提取音频</button><button class="b2" onclick="S.video.f=null;rVideo()">重新选择</button></div>`}}
+function onVP(i){if(i.files?.[0]){S.video.f=i.files[0];rVideo()}}
+async function onVG(){if(!S.video.f)return;showP();try{const w=await procVideo(S.video.f,(t,p)=>up(t,p));dl(w,'音频_'+S.video.f.name.replace(/\.[^.]+$/,'.wav'));hideP();document.getElementById('vc').innerHTML+='<div class="rb"><div class="ri">✅</div><div class="rt">完成，已下载</div></div>'}catch(e){hideP();ts('提取失败: '+e.message)}}
+
+function showP(){if(pe)pe.remove();pe=document.createElement('div');pe.className='prog';pe.innerHTML='<div class="pbx"><div class="pbar"><div class="pfl" style="width:0%"></div></div><div class="pt">处理中...</div></div>';document.body.appendChild(pe)}
+function up(t,p){if(!pe)return;const f=pe.querySelector('.pfl');const tx=pe.querySelector('.pt');if(f)f.style.width=Math.round(p*100)+'%';if(tx)tx.textContent=t}
+function hideP(){if(pe){pe.remove();pe=null}}let pe=null;
+</script></body></html>
